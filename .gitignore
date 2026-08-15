@@ -1,0 +1,24 @@
+__pycache__/
+*.py[cod]
+*.egg-info/
+.pytest_cache/
+.ruff_cache/
+.mypy_cache/
+
+.env
+.env.*
+!.env.example
+
+.venv/
+venv/
+
+.DS_Store
+*.log
+
+# Local Postgres volume
+.pgdata/
+
+# Remotion / Lovable frontend build output, if vendored later
+node_modules/
+out/
+dist/

@@ -1,0 +1,53 @@
+databases:
+  - name: zhc-postgres
+    databaseName: zhc
+    user: zhc
+    plan: free
+
+services:
+  - type: web
+    name: zhc-api
+    runtime: python
+    plan: starter
+    buildCommand: pip install -r requirements.txt
+    startCommand: uvicorn app.main:app --host 0.0.0.0 --port $PORT
+    healthCheckPath: /healthz
+    envVars:
+      - key: DATABASE_URL
+        fromDatabase:
+          name: zhc-postgres
+          property: connectionString
+      - key: ENVIRONMENT
+        value: production
+      - key: STRIPE_SECRET_KEY
+        sync: false
+      - key: STRIPE_WEBHOOK_SECRET
+        sync: false
+      - key: ANTHROPIC_API_KEY
+        sync: false
+
+  - type: worker
+    name: zhc-agent
+    runtime: python
+    plan: starter
+    buildCommand: pip install -r requirements.txt
+    startCommand: python -m app.scheduler
+    envVars:
+      - key: DATABASE_URL
+        fromDatabase:
+          name: zhc-postgres
+          property: connectionString
+      - key: ENVIRONMENT
+        value: production
+      - key: AGENT_DRY_RUN
+        value: "false"
+      - key: AGENT_TICK_SECONDS
+        value: "300"
+      - key: STRIPE_SECRET_KEY
+        sync: false
+      - key: ANTHROPIC_API_KEY
+        sync: false
+      - key: APIFY_TOKEN
+        sync: false
+      - key: ELEVENLABS_API_KEY
+        sync: false
