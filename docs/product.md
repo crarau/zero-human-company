@@ -92,6 +92,27 @@ correction both survive, which is what lets us report honestly on how much of th
 output a person authored — and what gives us a real feedback corpus if we ever
 tune the recommendation policy.
 
+## Decisions
+
+**2026-08-15 — Lovable is the UI only.** No Supabase, no Lovable Cloud. The
+frontend holds no data of its own; every read and write goes through the FastAPI
+service, which owns Postgres on Render.
+
+The alternative was giving Lovable its own Supabase project and letting both
+sides share one database. That would have bought realtime subscriptions — the
+frontend showing recommendations appear as the unattended engine produces them —
+but it splits ownership of the schema across two codebases mid-hackathon.
+Rejected in favour of a single source of truth.
+
+Consequence: **the dashboard polls.** Every 5 seconds against
+`GET /missions/{id}/recommendations`. Cheap, and it still produces the "rows
+appear while nobody touches the keyboard" moment, just on a 5-second beat rather
+than instantly. See `docs/frontend-brief.md` for the full contract.
+
+Lovable Cloud is enabled by default on new projects and does not expose a
+Postgres connection string, with no automated migration off it. Anyone starting
+a new Lovable project for this build should turn it off.
+
 ## Open questions
 
 - **Pioneer as the backend agent.** Fastino's Pioneer was raised as the model
